@@ -1,0 +1,156 @@
+/* ==================== Bloom v0.1 ==================== */
+/*
+  Context-aware fluid typography engine.
+  All values are perceptual, not absolute.
+
+  Override any token in your own stylesheet.
+  GitHub: https://github.com/RL-Noir/bloom
+*/
+
+/* ==================== Root Variables ==================== */
+:root {
+  /* ==================== FLUID ENGINE ==================== */
+  font-size: 100%; /* maintain accessibility */
+
+  /*
+    Viewport bounds for fluid scaling.
+  */
+
+  --vp-max: 120rem;
+  --vp-min: 20rem;
+  --vp-range: calc((var(--vp-max) - var(--vp-min)) / 1rem);
+
+  /* Default scaling context (viewport-based) */
+  --fluid-context: 100vw;
+
+  /* Core fluid unit. All FLUID tokens multiply against this. */
+  --fluid: clamp(0rem, calc((var(--fluid-context) - var(--vp-min)) / var(--vp-range)), 1rem);
+
+  /* ==================== INTENSITY ==================== */
+  /*
+    INTENSITY multiplies the growth rate of all FLUID values. Default is 1 (neutral).
+    Set --intensity at the container level. Closest override wins — does not stack.
+
+    Recommendation: Design at normal intensity (1), then adjust based on visual needs.
+
+    Example:
+        .hero { --intensity: var(--intensity-max); }
+        .sidebar { --intensity: var(--intensity-soft); }
+  */
+
+  --intensity: 1;
+
+  --intensity-subtle: 0.5;
+  --intensity-soft: 0.75;
+  --intensity-strong: 1.5;
+  --intensity-max: 2;
+
+  /* ==================== DEFAULT TOKENS (Override These) ==================== */
+  /*
+    size = base + scale * var(--fluid) * var(--intensity)
+
+    Note: base + scale * intensity = max size at --vp-max when --intensity: 1
+    Example: --fs-h1 at 1.75 + 4.25 * 1= 6rem (~96px).
+
+    These are starting points — not commandments.
+    Replace them with your own base values and scale factors as per your design requirements.
+  */
+
+  /* Fluid Typography */
+  --fs-display: calc(2.5rem + 7.5 * var(--fluid) * var(--intensity));
+  --fs-h1: calc(1.75rem + 4.25 * var(--fluid) * var(--intensity));
+  --fs-h2: calc(1.5rem + 2.5 * var(--fluid) * var(--intensity));
+  --fs-h3: calc(1.25rem + 1.75 * var(--fluid) * var(--intensity));
+  --fs-h4: calc(1.125rem + 0.875 * var(--fluid) * var(--intensity));
+  --fs-h5: calc(1rem + 0.5 * var(--fluid) * var(--intensity));
+  --fs-h6: calc(0.875rem + 0.25 * var(--fluid) * var(--intensity));
+
+  --fs-body-sm: calc(0.75rem + 0.125 * var(--fluid) * var(--intensity));
+  --fs-body: calc(1rem + 0.125 * var(--fluid) * var(--intensity));
+  --fs-body-lg: calc(1.125rem + 0.5 * var(--fluid) * var(--intensity));
+
+  /* Line Heights */
+  --lh-tight: 1.15;
+  --lh-snug: 1.25;
+  --lh-base: 1.5;
+  --lh-relaxed: 1.65;
+}
+
+/* ==================== FLUID SCOPE (CONTEXT-SWITCHING) ==================== */
+/* .fluid-scope switches scaling context from viewport to container width. */
+@supports (container-type: inline-size) {
+  .fluid-scope {
+    container-type: inline-size;
+    --fluid-context: 100cqi;
+  }
+}
+
+/* ==================== Fluid Typography ==================== */
+/*
+  Bare semantic elements get fluid sizing out of the box.
+  Utility classes (.h1–.h6, .display, .text-*) mirror the element selectors
+  for cases where semantic markup and visual hierarchy need to diverge.
+  These are examples — override or delete them if they don't fit your needs.
+*/
+
+.text-display {
+  font-size: var(--fs-display);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+}
+
+h1,
+.h1 {
+  font-size: var(--fs-h1);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+}
+h2,
+.h2 {
+  font-size: var(--fs-h2);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+}
+h3,
+.h3 {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: var(--lh-snug);
+}
+h4,
+.h4 {
+  font-size: var(--fs-h4);
+  font-weight: 500;
+  line-height: var(--lh-snug);
+}
+h5,
+.h5 {
+  font-size: var(--fs-h5);
+  font-weight: 500;
+  line-height: var(--lh-base);
+}
+h6,
+.h6 {
+  font-size: var(--fs-h6);
+  font-weight: 500;
+  line-height: var(--lh-base);
+}
+
+p,
+.text-body {
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: var(--lh-base);
+}
+.text-small {
+  font-size: var(--fs-body-sm);
+  font-weight: 400;
+  line-height: var(--lh-base);
+}
+.text-large {
+  font-size: var(--fs-body-lg);
+  font-weight: 400;
+  line-height: var(--lh-relaxed);
+}
+
+/* ==================== End of Bloom v0.1 ==================== */
