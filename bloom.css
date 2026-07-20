@@ -1,101 +1,106 @@
-/* ==================== Bloom v0.1 ==================== */
+/* ==================== Bloom v0.2 ==================== */
 /*
-  Context-aware fluid typography engine.
+  Context-aware fluid scaling engine for typography and spacing.
   All values are perceptual, not absolute.
 
   Override any token in your own stylesheet.
   GitHub: https://github.com/RL-Noir/bloom
 */
 
-/* ==================== Root Variables ==================== */
+/* ==========================================================================
+   BLOOM - FLUID ENGINE V0.2.0
+   ========================================================================== */
 :root {
-  /* ==================== FLUID ENGINE ==================== */
-  font-size: 100%; /* maintain accessibility */
+  /* Design System Boundaries */
+  --vp-min: 20rem; /* 320px */
+  --vp-max: 90rem; /* 1440px */
+  --vp-range: calc(var(--vp-max) - var(--vp-min));
 
-  /*
-    Viewport bounds for fluid scaling.
-  */
+  /* Context Targets */
+  --viewport: 100vw;
+  --container: 100cqi;
 
-  --vp-max: 120rem;
-  --vp-min: 20rem;
-  --vp-range: calc((var(--vp-max) - var(--vp-min)) / 1rem);
+  /* Active Calculation Context (Defaults to global viewport) */
+  --fluid-context: var(--viewport);
 
-  /* Default scaling context (viewport-based) */
-  --fluid-context: 100vw;
+  /* The Core Unitless Scalar Engine (Bounded strictly between 0 and 1) */
+  --fluid: clamp(0, (var(--fluid-context) - var(--vp-min)) / var(--vp-range), 1);
 
-  /* Core fluid unit. All FLUID tokens multiply against this. */
-  --fluid: clamp(0rem, calc((var(--fluid-context) - var(--vp-min)) / var(--vp-range)), 1rem);
-
-  /* ==================== INTENSITY ==================== */
-  /*
-    INTENSITY multiplies the growth rate of all FLUID values. Default is 1 (neutral).
-    Set --intensity at the container level. Closest override wins — does not stack.
-
-    Recommendation: Design at normal intensity (1), then adjust based on visual needs.
-
-    Example:
-        .hero { --intensity: var(--intensity-max); }
-        .sidebar { --intensity: var(--intensity-soft); }
-  */
-
-  --intensity: 1;
-
-  --intensity-subtle: 0.5;
-  --intensity-soft: 0.75;
-  --intensity-strong: 1.5;
-  --intensity-max: 2;
-
-  /* ==================== DEFAULT TOKENS (Override These) ==================== */
-  /*
-    size = base + scale * var(--fluid) * var(--intensity)
-
-    Note: base + scale * intensity = max size at --vp-max when --intensity: 1
-    Example: --fs-h1 at 1.75 + 4.25 * 1= 6rem (~96px).
-
-    These are starting points — not commandments.
-    Replace them with your own base values and scale factors as per your design requirements.
-  */
-
-  /* Fluid Typography */
-  --fs-display: calc(2.5rem + 7.5 * var(--fluid) * var(--intensity));
-  --fs-h1: calc(1.75rem + 4.25 * var(--fluid) * var(--intensity));
-  --fs-h2: calc(1.5rem + 2.5 * var(--fluid) * var(--intensity));
-  --fs-h3: calc(1.25rem + 1.75 * var(--fluid) * var(--intensity));
-  --fs-h4: calc(1.125rem + 0.875 * var(--fluid) * var(--intensity));
-  --fs-h5: calc(1rem + 0.5 * var(--fluid) * var(--intensity));
-  --fs-h6: calc(0.875rem + 0.25 * var(--fluid) * var(--intensity));
-
-  --fs-body-sm: calc(0.75rem + 0.125 * var(--fluid) * var(--intensity));
-  --fs-body: calc(1rem + 0.125 * var(--fluid) * var(--intensity));
-  --fs-body-lg: calc(1.125rem + 0.5 * var(--fluid) * var(--intensity));
-
-  /* Line Heights */
-  --lh-tight: 1.15;
-  --lh-snug: 1.25;
-  --lh-base: 1.5;
-  --lh-relaxed: 1.65;
+  /* Global Velocity Multiplier (Attenuates/exaggerates downstream growth) */
+  --amp: 1;
 }
 
-/* ==================== FLUID SCOPE (CONTEXT-SWITCHING) ==================== */
-/* .fluid-scope switches scaling context from viewport to container width. */
+/* ----- LOCAL FLUID CONTEXT OVERRIDE ----- */
 @supports (container-type: inline-size) {
+  /* .fluid-scope ONLY establishes the measurement boundary.
+     --fluid must not be recalculated here: cqi cannot measure
+     the element it's declared on, so doing this on .fluid-scope
+     itself silently falls back to the small-viewport unit,
+     making "container scope" secretly still viewport scope. */
   .fluid-scope {
     container-type: inline-size;
-    --fluid-context: 100cqi;
+  }
+  /* Recalculated on children instead, which CAN measure their
+     .fluid-scope ancestor. Custom properties inherit downward,
+     so only the direct child needs this rule — deeper
+     descendants inherit the resolved value for free.
+     NOTE: .fluid-scope therefore needs at least one child
+     element; it can't wrap bare text directly. */
+  .fluid-scope > * {
+    --fluid-context: var(--container);
+    --fluid: clamp(0, (var(--fluid-context) - var(--vp-min)) / var(--vp-range), 1);
   }
 }
+/* ==========================================================================
+   TOKENS — Fluid Typography & Spacing
+   ========================================================================== */
+:root,
+.fluid-scope > * {
+  /* ----- FLUID FONT SIZES (Base Mobile Size + Desktop Growth Delta) ----- */
+  --fs-display: calc(4.5rem + 3.5rem * var(--fluid) * var(--amp));
 
-/* ==================== Fluid Typography ==================== */
-/*
-  Bare semantic elements get fluid sizing out of the box.
-  Utility classes (.h1–.h6, .display, .text-*) mirror the element selectors
-  for cases where semantic markup and visual hierarchy need to diverge.
-  These are examples — override or delete them if they don't fit your needs.
-*/
+  /* Headings */
+  --fs-h1: calc(3rem + 3rem * var(--fluid) * var(--amp));
+  --fs-h2: calc(2.25rem + 1.75rem * var(--fluid) * var(--amp));
+  --fs-h3: calc(1.75rem + 1.25rem * var(--fluid) * var(--amp));
+  --fs-h4: calc(1.5rem + 1rem * var(--fluid) * var(--amp));
+  --fs-h5: calc(1.25rem + 0.5rem * var(--fluid) * var(--amp));
+
+  /* Body text, Labels & fine print */
+  --fs-body-lg: calc(1.125rem + 0.125rem * var(--fluid) * var(--amp));
+  --fs-body: calc(1rem + 0.125rem * var(--fluid) * var(--amp));
+  --fs-body-sm: calc(0.875rem + 0.125rem * var(--fluid) * var(--amp));
+  --fs-label: calc(0.75rem + 0.125rem * var(--fluid) * var(--amp));
+  --fs-caption: calc(0.75rem + 0.125rem * var(--fluid) * var(--amp));
+
+  /* ----- PROPORTIONAL LINE HEIGHT VALUES ----- */
+  --lh-tight: 1.05;
+  --lh-snug: 1.25;
+  --lh-cozy: 1.43;
+  --lh-base: 1.5;
+  --lh-relaxed: 1.65;
+
+  /* ----- PROPORTIONAL SPACING & LAYOUT TOKENS -----
+     Scoped alongside typography above (not split into its own :root-only
+     block) so spacing also re-scopes correctly inside a .fluid-scope. */
+  --space-xs: calc(0.375rem + 0.125rem * var(--fluid) * var(--amp));
+  --space-sm: calc(0.5rem + 0.25rem * var(--fluid) * var(--amp));
+  --space-md: calc(0.75rem + 0.25rem * var(--fluid) * var(--amp));
+  --space-lg: calc(1rem + 0.5rem * var(--fluid) * var(--amp));
+  --space-xl: calc(1.5rem + 0.5rem * var(--fluid) * var(--amp));
+  --space-2xl: calc(2rem + 1rem * var(--fluid) * var(--amp));
+  --space-3xl: calc(3rem + 1rem * var(--fluid) * var(--amp));
+  --space-4xl: calc(4rem + 2rem * var(--fluid) * var(--amp));
+  --space-5xl: calc(6rem + 4rem * var(--fluid) * var(--amp));
+}
+
+/* ==========================================================================
+   TOKENS — Element Defaults (Optional Initialization)
+   ========================================================================== */
 
 .text-display {
   font-size: var(--fs-display);
-  font-weight: 500;
+  font-weight: 600;
   line-height: var(--lh-tight);
 }
 
@@ -105,35 +110,46 @@ h1,
   font-weight: 500;
   line-height: var(--lh-tight);
 }
+
 h2,
 .h2 {
   font-size: var(--fs-h2);
   font-weight: 500;
   line-height: var(--lh-tight);
 }
+
 h3,
 .h3 {
   font-size: var(--fs-h3);
   font-weight: 500;
   line-height: var(--lh-snug);
 }
+
 h4,
 .h4 {
   font-size: var(--fs-h4);
   font-weight: 500;
   line-height: var(--lh-snug);
 }
+
 h5,
 .h5 {
   font-size: var(--fs-h5);
   font-weight: 500;
   line-height: var(--lh-base);
 }
+
 h6,
 .h6 {
-  font-size: var(--fs-h6);
+  font-size: var(--fs-body-lg);
   font-weight: 500;
   line-height: var(--lh-base);
+}
+
+.text-body-lg {
+  font-size: var(--fs-body-lg);
+  font-weight: 400;
+  line-height: var(--lh-relaxed);
 }
 
 p,
@@ -142,15 +158,23 @@ p,
   font-weight: 400;
   line-height: var(--lh-base);
 }
-.text-small {
+
+.text-body-sm {
   font-size: var(--fs-body-sm);
   font-weight: 400;
   line-height: var(--lh-base);
 }
-.text-large {
-  font-size: var(--fs-body-lg);
+
+.text-label {
+  font-size: var(--fs-label);
   font-weight: 400;
-  line-height: var(--lh-relaxed);
+  line-height: var(--lh-cozy);
+  letter-spacing: 0.015em;
 }
 
-/* ==================== End of Bloom v0.1 ==================== */
+.text-caption {
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  line-height: var(--lh-cozy);
+  letter-spacing: 0.01em;
+}
