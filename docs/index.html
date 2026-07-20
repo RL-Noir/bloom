@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bloom — Fluid Scaling System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- The library itself. Dev: reads live from src/ so edits hot-reload.
+         For a production demo deploy, point this at ../dist/bloom.css instead. -->
+    <link rel="stylesheet" href="../bloom.css" />
+    <!-- Demo-only presentation: dark theme, layout, chrome. Never shipped. -->
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body>
+    <div class="probe" id="probe-root"></div>
+
+    <nav class="chapter-nav" aria-label="Chapter navigation">
+      <button
+        class="chapter-nav-logo"
+        aria-label="Back to top"
+        onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+      >
+        B.
+      </button>
+      <span class="chapter-nav-sep"></span>
+      <button class="chapter-nav-item" data-target="ch-00">00</button>
+      <button class="chapter-nav-item" data-target="ch-01">01</button>
+      <button class="chapter-nav-item" data-target="ch-02">02</button>
+      <button class="chapter-nav-item" data-target="ch-03">03</button>
+      <button class="chapter-nav-item" data-target="ch-04">04</button>
+      <button class="chapter-nav-item" data-target="ch-05">05</button>
+    </nav>
+
+    <section class="hero">
+      `
+      <div class="hero-topbar">
+        <span class="mark">RNDM Project 7</span>
+        <span>BLOOM v0.2 //</span>
+      </div>
+      <h1 class="hero-headline text-display">Bloom<br />Fluid Scaling<br />System</h1>
+      <div class="hero-lower">
+        <div class="hero-byline">PROJECT BY<br /><b>RL NOIR</b></div>
+        <div class="hero-barcode" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span
+          ><span></span><span></span><span></span><span></span><span></span><span></span
+          ><span></span><span></span><span></span><span></span><span></span><span></span
+          ><span></span>
+        </div>
+        <div class="hero-panel">
+          <span class="bracket tl"></span><span class="bracket tr"></span>
+          <span class="bracket bl"></span><span class="bracket br"></span>
+          <p class="text-body">Type. Spacing. Layout.</p>
+        </div>
+      </div>
+      <div class="hero-imprint">
+        <div>
+          <span class="k">Core Mechanisms</span>
+          <span class="v">Clamp()</span>
+          <span class="v">Calc()</span>
+          <span class="v">Custom properties</span>
+          <span class="v">Container queries</span>
+          <span class="v">CSS Classes</span>
+        </div>
+        <div>
+          <span class="k">Chapters</span>
+          <span class="v" data-chapter="ch-00">01. The Fluid Engine</span>
+          <span class="v" data-chapter="ch-01">02. Building Fluid Properties</span>
+          <span class="v" data-chapter="ch-02">03. Context &amp; Amplitude</span>
+          <span class="v" data-chapter="ch-03">04. Typography Scale</span>
+          <span class="v" data-chapter="ch-04">05. Spacing System</span>
+        </div>
+      </div>
+    </section>
+
+    <hr class="chapter-divider" />
+
+    <div class="sheet">
+      <!-- Chapter 00 -->
+      <section id="ch-00">
+        <div class="title-block" style="margin-bottom: var(--space-xl)">
+          <span class="eyebrow">bloom.css /</span>
+          <h2 class="h2">Quick Start</h2>
+          <p class="text-body">
+            A pure CSS fluid scaling system built for modern creative web development. Bloom enables
+            responsive type, spacing, and layout that smoothly adapt from full-page designs to
+            individual components.
+          </p>
+        </div>
+        <div class="sec-head">
+          <span class="tag">*</span>
+          <h3 class="h3">Drop-in Integration</h3>
+        </div>
+        <p class="sec-note text-body">
+          To initialize the engine, include the core scale architecture in your layout head. You can
+          apply fluid behaviors globally at the document root, or isolate them using container-bound
+          scoping.
+        </p>
+        <div class="formula-line text-body" style="line-height: var(--lh-relaxed)">
+          <span class="min"
+            >&lt;!-- 1. Link the bloom.css stylesheet in your layout head --&gt;</span
+          ><br />
+          <span class="pref">&lt;link</span> <span class="max">rel=</span
+          ><span class="pref">"stylesheet"</span> <span class="max">href=</span
+          ><span class="pref">"bloom.css"</span> <span class="pref">/&gt;</span><br /><br />
+          <span class="min"
+            >&lt;!-- 2. Isolate scaling environments dynamically by wrapping elements --&gt;</span
+          ><br />
+          <span class="pref">&lt;div</span> <span class="max">class=</span
+          ><span class="pref">"fluid-scope"</span><span class="pref">&gt;</span><br />
+          &nbsp;&nbsp;<span class="pref">&lt;h1&gt;</span>This text scales relative to its parent
+          container inline size<span class="pref">&lt;/h1&gt;</span><br />
+          <span class="pref">&lt;/div&gt;</span>
+        </div>
+      </section>
+
+      <hr class="chapter-divider" />
+
+      <!-- Chapter 1 -->
+      <section id="ch-01">
+        <div class="sec-head with-stamp">
+          <div>
+            <div class="flex-baseline-gap">
+              <span class="tag">01</span>
+              <h2 class="h2">The Fluid Engine</h2>
+            </div>
+            <p class="sec-note text-body">
+              Every fluid token in Bloom is driven by a single unitless property, --fluid. As
+              available space changes, --fluid scales continuously between 0 and 1, ensuring
+              typography, spacing, and layout expand and contract in perfect harmony.
+            </p>
+          </div>
+          <div class="meta-stamp">
+            ENGINE STATUS: ONLINE<br />
+            RANGE: <b>320px &rarr; 1440px</b><br />
+            INHERITANCE: <b>Dynamic Scoping</b>
+          </div>
+        </div>
+        <div class="formula-line text-body-lg">
+          --fluid: <span class="min">clamp(0,</span>
+          <span class="pref">(var(--fluid-context) - var(--vp-min)) / var(--vp-range),</span>
+          <span class="max">1)</span>
+        </div>
+        <div class="formula-legend">
+          <div class="item min-c">
+            <span class="k">Floor</span>
+            <span class="v text-body-sm"
+              >Never negative below 320px — narrow phones don't invert the scale.</span
+            >
+          </div>
+          <div class="item">
+            <span class="k">Ratio</span>
+            <span class="v text-body-sm"
+              >Distance past the min, divided by the full 320&rarr;1440 range.</span
+            >
+          </div>
+          <div class="item max-c">
+            <span class="k">Ceiling</span>
+            <span class="v text-body-sm"
+              >Never exceeds 1 past 1440px — nothing over-scales on ultrawide.</span
+            >
+          </div>
+        </div>
+        <hr class="divider" />
+        <div class="gauge-panel">
+          <div class="gauge-readout">
+            <div class="gauge-left">
+              <span class="lbl">Context Width</span><br />
+              <span class="big h2"><span class="val" id="vp-width">—</span>px</span>
+            </div>
+            <div class="gauge-right">
+              <span class="lbl">Live --fluid Value</span><br />
+              <span class="big h2"><span class="val" id="fluid-val">—</span></span>
+            </div>
+          </div>
+          <div class="ruler-track">
+            <div class="ruler-marker" id="ruler-marker" data-val="—"></div>
+          </div>
+          <div class="ruler-labels"><span>320px (0.000)</span><span>1440px (1.000)</span></div>
+        </div>
+        <p class="sec-note text-body" style="margin-top: var(--space-lg)">
+          Resize this window and watch the marker above track your browser width against the
+          320–1440px design range set by <code>--vp-min</code> and <code>--vp-max</code>.
+        </p>
+      </section>
+
+      <hr class="chapter-divider" />
+
+      <!-- Chapter 2 -->
+      <section id="ch-02">
+        <div class="sec-head with-stamp">
+          <div>
+            <div class="flex-baseline-gap">
+              <span class="tag">02</span>
+              <h2 class="h2">Building Fluid Properties</h2>
+            </div>
+            <p class="sec-note text-body">
+              Every fluid property in Bloom is built from two numbers: a minimum size that anchors
+              the element at mobile, and a growth factor that defines how much it expands by
+              desktop. The fluid scalar interpolates between them. Amplitude scales the growth
+              velocity without touching the base.
+            </p>
+          </div>
+        </div>
+        <div class="formula-line text-body-lg">
+          size: <span class="min">base</span> + <span class="max">growth</span> &times;
+          <span style="color: var(--demo-fluid)">var(--fluid)</span> &times;
+          <span style="color: var(--c-purple)">var(--amp)</span>
+        </div>
+        <div class="token-breakdown">
+          <div class="token-breakdown-item accent-amber">
+            <span class="tb-label">Min Size</span>
+            <span class="tb-value">e.g. 2rem</span>
+            <span class="tb-desc"
+              >The resolved value at 320px. Always present regardless of viewport — it's the first
+              number in the <code>calc()</code> and never goes away.</span
+            >
+          </div>
+          <div class="token-breakdown-item accent-green">
+            <span class="tb-label">Growth Factor</span>
+            <span class="tb-value">max &minus; min</span>
+            <span class="tb-desc"
+              >How much the value grows from mobile to desktop. Subtract your minimum from your
+              target desktop size to get this number.</span
+            >
+          </div>
+          <div class="token-breakdown-item accent-blue">
+            <span class="tb-label">Fluid Value</span>
+            <span class="tb-value">0 &rarr; 1</span>
+            <span class="tb-desc"
+              >The interpolated scalar. At 320px it contributes nothing. At 1440px it contributes
+              fully. Everything downstream reads from it.</span
+            >
+          </div>
+          <div class="token-breakdown-item accent-purple">
+            <span class="tb-label">Amplitude</span>
+            <span class="tb-value">default: 1</span>
+            <span class="tb-desc"
+              >Scales the growth velocity up or down without changing the base. Set
+              <code>--amp: 0.5</code> and growth halves. The minimum is untouched.</span
+            >
+          </div>
+        </div>
+        <hr class="divider" />
+        <div class="ch2-live">
+          <span class="ch2-live-label"
+            >Live example — padding: calc(2rem + 3rem &times; --fluid &times; --amp)</span
+          >
+          <div class="ch2-live-formula">
+            padding: calc(<span class="c-base">2rem</span> +
+            <span class="c-growth">3rem</span> &times;
+            <span class="c-fluid" id="ch2-fluid-display">—</span> &times;
+            <span class="c-amp">1</span>) = <span class="c-result" id="ch2-result">—</span>
+          </div>
+          <div class="ch2-resolved">
+            <span>At 320px (--fluid: 0) &rarr; <span class="rv">32px</span></span>
+            <span>At 1440px (--fluid: 1) &rarr; <span class="rv">80px</span></span>
+            <span
+              >At 1440px (--amp: 0.5) &rarr; <span class="rv">56px</span> — growth halved, base
+              untouched</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <hr class="chapter-divider" />
+
+      <!-- Chapter 3 -->
+      <section id="ch-03">
+        <div class="sec-head">
+          <span class="tag">03</span>
+          <h2 class="h2">Context &amp; Amplitude</h2>
+        </div>
+        <p class="sec-note text-body">
+          While the global scaling engine works beautifully for macro layouts, true component design
+          requires granular control. Bloom achieves this by giving you two independent variables:
+        </p>
+        <div class="concept-grid">
+          <div class="concept-col">
+            <span class="k k-context">Context</span>
+            <span class="v">Establishes the active sizing baseline.</span>
+            <span class="v"
+              ><code>.fluid-scope</code> re-anchors the scale from viewport (<code>100vw</code>) to
+              container (<code>100cqi</code>).</span
+            >
+            <span class="v"
+              >The scope itself only marks the boundary — its children measure against it and adapt
+              to that container's inline size, not the viewport.</span
+            >
+          </div>
+          <div class="concept-col">
+            <span class="k k-amplitude">Amplitude</span>
+            <span class="v">Manipulates the growth velocity without touching the base.</span>
+            <span class="v"
+              ><code>--amp</code> scales the growth factor as a pure unitless multiplier. The
+              minimum size is always preserved.</span
+            >
+            <span class="v"
+              >Allows localized attenuation or exaggeration without breaking structural layout
+              relationships.</span
+            >
+          </div>
+        </div>
+        <div style="margin-top: var(--space-lg); margin-bottom: var(--space-md)">
+          <div class="kicker">The Combined Example</div>
+          <p class="sec-note text-body" style="margin-bottom: 0">
+            The resizable box below uses <code>.fluid-scope</code> and a local
+            <code>--amp</code> override together. Drag the corner to change context, type a number
+            to change amplitude.
+          </p>
+        </div>
+        <div class="scope-shell">
+          <div class="scope-controls">
+            <label for="amplitude-input">Amplitude (--amp)</label>
+            <input
+              type="number"
+              id="amplitude-input"
+              class="amplitude-input"
+              value="0.55"
+              min="0"
+              max="3"
+              step="0.05"
+            />
+            <div class="amplitude-presets">
+              <button type="button" class="amplitude-preset" data-amp="0.5">0.5</button>
+              <button type="button" class="amplitude-preset" data-amp="1">1</button>
+              <button type="button" class="amplitude-preset" data-amp="1.5">1.5</button>
+              <button type="button" class="amplitude-preset" data-amp="2">2</button>
+            </div>
+          </div>
+          <div class="resizable-box fluid-scope">
+            <div class="probe" id="probe-scope"></div>
+            <div
+              class="sample-in-scope h3"
+              id="scope-target-text"
+              style="margin: 0 0 var(--space-sm) 0"
+            >
+              This is the same h3 element, but now it is inside a fluid-scope container.
+            </div>
+            <div class="scope-readout">
+              Context scalar (--fluid): <span class="val" id="scope-fluid-val">—</span><br />
+              Amplitude (--amp): <span class="val" id="scope-amplitude-val">0.55</span><br />
+              Computed h3 size: <span class="val" id="scope-pixel-readout">—</span>
+            </div>
+          </div>
+          <div class="drag-hint">
+            ↳ drag the box's corner to shift the tracking environment &middot; change values above
+            to alter the amplitude curve
+          </div>
+        </div>
+      </section>
+
+      <hr class="chapter-divider" />
+
+      <!-- Chapter 4 -->
+      <section id="ch-04">
+        <div class="sec-head with-stamp">
+          <div>
+            <div class="flex-baseline-gap">
+              <span class="tag">04</span>
+              <h2 class="h2">Typography Scale</h2>
+            </div>
+            <p class="sec-note text-body">
+              Bloom ships a complete fluid type scale out of the box — every step from display down
+              to caption grows proportionally between two defined design boundaries with no
+              additional clamping required. These are defaults, not constraints. Any token can be
+              overridden using the same method:
+              <code>size: base + growth &times; var(--fluid) &times; var(--amp)</code>.
+            </p>
+          </div>
+          <div class="meta-stamp" style="color: var(--demo-amber)">
+            The px values on the right<br />
+            show the live resolved<br />
+            font sizes from the browser
+          </div>
+        </div>
+        <div class="type-row">
+          <div class="tok">text-display</div>
+          <div class="sample text-display">Display Text</div>
+          <div class="readout" data-measure=".text-display">—</div>
+        </div>
+        <div class="type-row">
+          <div class="tok">h1</div>
+          <div class="sample h1">Heading H1</div>
+          <div class="readout" data-measure=".h1">—</div>
+        </div>
+        <div class="type-row">
+          <div class="tok">h2</div>
+          <div class="sample h2">Heading H2</div>
+          <div class="readout" data-measure=".h2">—</div>
+        </div>
+        <div class="type-row">
+          <div class="tok">h3</div>
+          <div class="sample h3">Heading H3</div>
+          <div class="readout" data-measure=".h3">—</div>
+        </div>
+        <div class="type-row">
+          <div class="tok">h4</div>
+          <div class="sample h4">Heading H4</div>
+          <div class="readout" data-measure=".h4">—</div>
+        </div>
+        <div class="type-row">
+          <div class="tok">h5</div>
+          <div class="sample h5">Heading H5</div>
+          <div class="readout" data-measure=".h5">—</div>
+        </div>
+        <div class="type-row">
+          <div class="tok">h6</div>
+          <div class="sample h6">Heading H6</div>
+          <div class="readout" data-measure=".h6">—</div>
+        </div>
+        <div class="type-row">
+          <div class="tok">body-lg</div>
+          <div class="sample text-body-lg">
+            Bloom is one expression of the fluid methodology — a responsive design approach where
+            values scale continuously.
+          </div>
+          <div class="readout" data-measure=".text-body-lg">—</div>
+        </div>
+        <div class="type-row">
+          <div class="tok">body</div>
+          <div class="sample text-body">
+            It provides flexibility across typography, spacing, and layout while avoiding the
+            deterministic rigidity of traditional breakpoint-based systems. Designers can focus on
+            creating great experiences while Bloom handles the underlying math. Define your design
+            intent once, and every --fluid value adapts proportionally across the interface, staying
+            consistent and effortless to maintain as the system scales.
+          </div>
+          <div class="readout" data-measure=".text-body">—</div>
+        </div>
+        <div class="type-row">
+          <div class="tok">body-sm</div>
+          <div class="sample text-body-sm">
+            Bloom is not a framework. Take what you want, customize it or don't.
+          </div>
+          <div class="readout" data-measure=".text-body-sm">—</div>
+        </div>
+        <div class="type-row">
+          <div class="tok">label</div>
+          <div class="sample text-label">100% CSS.</div>
+          <div class="readout" data-measure=".text-label">—</div>
+        </div>
+        <div class="type-row">
+          <div class="tok">caption</div>
+          <div class="sample text-caption">
+            *Always read the fine print. There's none here though.
+          </div>
+          <div class="readout" data-measure=".text-caption">—</div>
+        </div>
+      </section>
+
+      <hr class="chapter-divider" />
+
+      <!-- Chapter 5 -->
+      <section id="ch-05">
+        <div class="sec-head">
+          <span class="tag">05</span>
+          <h2 class="h2">Spacing System</h2>
+        </div>
+        <p class="sec-note text-body">
+          Every spacing token included with Bloom is fluid by default. Customize the existing scale
+          or create your own tokens to fit your project. Bloom intentionally avoids fixed spacing
+          values because what stays constant is a design decision, not a system requirement.
+        </p>
+        <div class="space-frows">
+          <div class="space-frow">
+            <div class="tok">--space-xs</div>
+            <div class="space-ftrack"><div class="space-ffill"></div></div>
+            <div class="readout" data-measure-space="--space-xs">—</div>
+          </div>
+          <div class="space-frow">
+            <div class="tok">--space-sm</div>
+            <div class="space-ftrack"><div class="space-ffill"></div></div>
+            <div class="readout" data-measure-space="--space-sm">—</div>
+          </div>
+          <div class="space-frow">
+            <div class="tok">--space-md</div>
+            <div class="space-ftrack"><div class="space-ffill"></div></div>
+            <div class="readout" data-measure-space="--space-md">—</div>
+          </div>
+          <div class="space-frow">
+            <div class="tok">--space-lg</div>
+            <div class="space-ftrack"><div class="space-ffill"></div></div>
+            <div class="readout" data-measure-space="--space-lg">—</div>
+          </div>
+          <div class="space-frow">
+            <div class="tok">--space-xl</div>
+            <div class="space-ftrack"><div class="space-ffill"></div></div>
+            <div class="readout" data-measure-space="--space-xl">—</div>
+          </div>
+          <div class="space-frow">
+            <div class="tok">--space-2xl</div>
+            <div class="space-ftrack"><div class="space-ffill"></div></div>
+            <div class="readout" data-measure-space="--space-2xl">—</div>
+          </div>
+          <div class="space-frow">
+            <div class="tok">--space-3xl</div>
+            <div class="space-ftrack"><div class="space-ffill"></div></div>
+            <div class="readout" data-measure-space="--space-3xl">—</div>
+          </div>
+          <div class="space-frow">
+            <div class="tok">--space-4xl</div>
+            <div class="space-ftrack">
+              <div class="space-ffill" style="width: var(--space-4xl)"></div>
+            </div>
+            <div class="readout" data-measure-space="--space-4xl">—</div>
+          </div>
+          <div class="space-frow">
+            <div class="tok">--space-5xl</div>
+            <div class="space-ftrack">
+              <div
+                class="space-ffill"
+                style="width: var(--space-5xl); background: var(--demo-amber)"
+              ></div>
+            </div>
+            <div class="readout" data-measure-space="--space-5xl">—</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="chapter-divider" />
+
+      <footer>
+        <span>Bloom Fluid Scaling System</span>
+        <span id="footer-time">—</span>
+      </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js"></script>
+    <script type="module" src="./demo.js"></script>
+  </body>
+</html>
